@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostel Mess Feedback</title>
+<style>
+:root {
+  --bg-color: #0b1120;
+  --card-bg: #1e293b;
+  --card-border: #334155;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --primary: #38bdf8;
+  --primary-hover: #0ea5e9;
+  --star-active: #fbbf24;
+  --star-inactive: #475569;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --badge-breakfast: #f59e0b;
+  --badge-lunch: #10b981;
+  --badge-dinner: #8b5cf6;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  line-height: 1.5;
+  padding: 24px 16px;
+  min-height: 100vh;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+.stat-card .stat-val {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 4px;
+}
+.stat-card .stat-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form-group {
+  margin-bottom: 16px;
+}
+label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+select, input[type="text"], textarea {
+  width: 100%;
+  padding: 10px 14px;
+  background-color: #0f172a;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text-main);
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+select:focus, input[type="text"]:focus, textarea:focus {
+  border-color: var(--primary);
+}
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.char-count {
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.char-count.limit-near {
+  color: #f59e0b;
+}
+.char-count.limit-reached {
+  color: var(--danger);
+}
+.star-rating-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.star-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: var(--star-inactive);
+  line-height: 1;
+  padding: 2px 4px;
+  transition: transform 0.1s, color 0.15s;
+}
+.star-btn:hover {
+  transform: scale(1.15);
+}
+.star-btn.active {
+  color: var(--star-active);
+}
+.star-rating-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--star-active);
+  margin-left: 8px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+.btn-primary {
+  background-color: var(--primary);
+  color: #0b1120;
+  width: 100%;
+}
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+.btn-danger {
+  background-color: var(--danger);
+  color: #ffffff;
+}
+.btn-danger:hover {
+  background-color: var(--danger-hover);
+}
+.actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.filters-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filter-btn {
+  padding: 6px 14px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--text-main);
+}
+.filter-btn.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #0b1120;
+  font-weight: 600;
+}
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.feedback-item {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  transition: border-color 0.2s;
+}
+.feedback-item:hover {
+  border-color: #475569;
+}
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.item-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.meal-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+.meal-badge.Breakfast {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: var(--badge-breakfast);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+.meal-badge.Lunch {
+  background-color: rgba(16, 185, 129, 0.2);
+  color: var(--badge-lunch);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.meal-badge.Dinner {
+  background-color: rgba(139, 92, 246, 0.2);
+  color: var(--badge-dinner);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+}
+.item-stars {
+  color: var(--star-active);
+  font-size: 1rem;
+  letter-spacing: 2px;
+}
+.item-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.item-comment {
+  font-size: 0.95rem;
+  color: #e2e8f0;
+  word-break: break-word;
+  white-space: pre-wrap;
+  margin-bottom: 10px;
+}
+.item-author {
+  font-size: 0.825rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--text-muted);
+  background: var(--card-bg);
+  border: 1px dashed var(--card-border);
+  border-radius: 12px;
+}
+.empty-state-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+@media (max-width: 600px) {
+  .actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filters-group {
+    justify-content: center;
+  }
+  .btn-danger {
+    width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Hostel Mess Feedback</h1>
+    <p>Daily meal quality tracker and student satisfaction insights</p>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Reviews</div>
+      <div class="stat-val" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Rating</div>
+      <div class="stat-val" id="statAvg">0.0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Breakfast</div>
+      <div class="stat-val" id="statBreakfast">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lunch</div>
+      <div class="stat-val" id="statLunch">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Dinner</div>
+      <div class="stat-val" id="statDinner">0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Share Your Feedback</h2>
+    <form id="feedbackForm">
+      <div class="form-group">
+        <label for="mealSelect">Meal Category</label>
+        <select id="mealSelect" required>
+          <option value="Breakfast">Breakfast</option>
+          <option value="Lunch">Lunch</option>
+          <option value="Dinner">Dinner</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Rating (1 to 5 Stars)</label>
+        <div class="star-rating-container" id="starContainer">
+          <button type="button" class="star-btn" data-value="1" aria-label="1 star">&#9733;</button>
+          <button type="button" class="star-btn" data-value="2" aria-label="2 stars">&#9733;</button>
+          <button type="button" class="star-btn" data-value="3" aria-label="3 stars">&#9733;</button>
+          <button type="button" class="star-btn" data-value="4" aria-label="4 stars">&#9733;</button>
+          <button type="button" class="star-btn" data-value="5" aria-label="5 stars">&#9733;</button>
+          <span class="star-rating-text" id="ratingText">5 / 5</span>
+        </div>
+        <input type="hidden" id="ratingValue" value="5">
+      </div>
+
+      <div class="form-group">
+        <label for="commentInput">Feedback / Comments (Required)</label>
+        <textarea id="commentInput" maxlength="300" required placeholder="Write your honest comments about taste, hygiene, temperature, or suggestions (max 300 characters)..."></textarea>
+        <div class="char-count" id="charCountDisplay">0 / 300</div>
+      </div>
+
+      <div class="form-group">
+        <label for="nameInput">Your Name (Optional)</label>
+        <input type="text" id="nameInput" maxlength="50" placeholder="Anonymous">
+      </div>
+
+      <button type="submit" class="btn btn-primary">Submit Feedback</button>
+    </form>
+  </div>
+
+  <div class="actions-bar">
+    <div class="filters-group" id="filterGroup">
+      <button type="button" class="filter-btn active" data-filter="All">All Meals</button>
+      <button type="button" class="filter-btn" data-filter="Breakfast">Breakfast</button>
+      <button type="button" class="filter-btn" data-filter="Lunch">Lunch</button>
+      <button type="button" class="filter-btn" data-filter="Dinner">Dinner</button>
+    </div>
+    <button type="button" class="btn btn-danger" id="clearAllBtn">Clear All Feedback</button>
+  </div>
+
+  <div class="feedback-list" id="feedbackList"></div>
+</div>
+
+<script>
+const STORAGE_KEY = "mess_feedback_records";
+let currentRating = 5;
+let currentFilter = "All";
+
+function getStoredFeedbacks() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveFeedbacks(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function setRating(val) {
+  currentRating = Math.max(1, Math.min(5, Number(val)));
+  document.getElementById("ratingValue").value = currentRating;
+  document.getElementById("ratingText").textContent = currentRating + " / 5";
+  const starButtons = document.querySelectorAll("#starContainer .star-btn");
+  starButtons.forEach(btn => {
+    const num = Number(btn.getAttribute("data-value"));
+    if (num <= currentRating) {
+      btn.classList.add("active");
+    } else {
+      btn.classList.remove("active");
+    }
+  });
+}
+
+function updateStats(list) {
+  const total = list.length;
+  let sum = 0;
+  let breakfastCount = 0;
+  let lunchCount = 0;
+  let dinnerCount = 0;
+
+  list.forEach(item => {
+    sum += Number(item.rating) || 0;
+    if (item.meal === "Breakfast") breakfastCount++;
+    else if (item.meal === "Lunch") lunchCount++;
+    else if (item.meal === "Dinner") dinnerCount++;
+  });
+
+  const avg = total > 0 ? (sum / total).toFixed(1) : "0.0";
+
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statAvg").textContent = avg;
+  document.getElementById("statBreakfast").textContent = breakfastCount;
+  document.getElementById("statLunch").textContent = lunchCount;
+  document.getElementById("statDinner").textContent = dinnerCount;
+}
+
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function formatStars(count) {
+  let stars = "";
+  for (let i = 1; i <= 5; i++) {
+    stars += i <= count ? "&#9733;" : "&#9734;";
+  }
+  return stars;
+}
+
+function renderFeedbackList() {
+  const list = getStoredFeedbacks();
+  updateStats(list);
+
+  const container = document.getElementById("feedbackList");
+  const filtered = currentFilter === "All" ? list : list.filter(item => item.meal === currentFilter);
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-title">No feedback found</div>
+        <p>${currentFilter === "All" ? "Be the first to share your experience with the hostel mess!" : "No feedback recorded for " + escapeHTML(currentFilter) + " yet."}</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map(item => {
+    const formattedDate = new Date(item.timestamp).toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+    return `
+      <div class="feedback-item">
+        <div class="item-header">
+          <div class="item-meta">
+            <span class="meal-badge ${escapeHTML(item.meal)}">${escapeHTML(item.meal)}</span>
+            <span class="item-stars" aria-label="${item.rating} stars">${formatStars(item.rating)}</span>
+          </div>
+          <span class="item-time">${formattedDate}</span>
+        </div>
+        <div class="item-comment">${escapeHTML(item.comment)}</div>
+        <div class="item-author">Submitted by: ${escapeHTML(item.name || "Anonymous")}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+document.querySelectorAll("#starContainer .star-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    setRating(btn.getAttribute("data-value"));
+  });
+});
+
+const commentInput = document.getElementById("commentInput");
+const charCountDisplay = document.getElementById("charCountDisplay");
+
+commentInput.addEventListener("input", () => {
+  const len = commentInput.value.length;
+  charCountDisplay.textContent = len + " / 300";
+  if (len >= 290) {
+    charCountDisplay.className = "char-count limit-reached";
+  } else if (len >= 250) {
+    charCountDisplay.className = "char-count limit-near";
+  } else {
+    charCountDisplay.className = "char-count";
+  }
+});
+
+document.getElementById("feedbackForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const meal = document.getElementById("mealSelect").value;
+  const rating = Number(document.getElementById("ratingValue").value) || 5;
+  const comment = commentInput.value.trim();
+  const name = document.getElementById("nameInput").value.trim();
+
+  if (!comment) {
+    alert("Please enter your feedback comment.");
+    return;
+  }
+
+  if (comment.length > 300) {
+    alert("Comment cannot exceed 300 characters.");
+    return;
+  }
+
+  const newEntry = {
+    id: Date.now().toString(),
+    meal: meal,
+    rating: rating,
+    comment: comment,
+    name: name || "Anonymous",
+    timestamp: new Date().toISOString()
+  };
+
+  const list = getStoredFeedbacks();
+  list.unshift(newEntry);
+  saveFeedbacks(list);
+
+  document.getElementById("feedbackForm").reset();
+  setRating(5);
+  charCountDisplay.textContent = "0 / 300";
+  charCountDisplay.className = "char-count";
+
+  renderFeedbackList();
+});
+
+document.querySelectorAll("#filterGroup .filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#filterGroup .filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.getAttribute("data-filter");
+    renderFeedbackList();
+  });
+});
+
+document.getElementById("clearAllBtn").addEventListener("click", () => {
+  const confirmed = confirm("Are you sure you want to clear all feedback entries? This action cannot be undone.");
+  if (confirmed) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderFeedbackList();
+  }
+});
+
+setRating(5);
+renderFeedbackList();
+</script>
+</body>
+</html>
